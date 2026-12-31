@@ -8,6 +8,7 @@ from transformers import LlamaForCausalLM, LlamaConfig
 from transformers.processing_utils import Unpack
 
 class Llama_CE(LlamaForCausalLM):
+    accepts_loss_kwargs = False
     _tied_weights_keys = ["lm_head.weight"]
 
     @staticmethod

@@ -46,6 +46,10 @@ bash scripts/run_apao_pairwise.sh
 
 Each script includes two parts: a hyperparameter search block and a reproduction block with the optimal hyperparameters used in the paper.
 
+**Implementation details.** In practice, we initialize the adaptive prefix weights proportionally to the prefix losses of the first mini-batch and normalize the prefix losses by their sum before applying the exponential weight update.
+
+We use seed 42 and select the checkpoint with the lowest validation loss.
+
 Example Command:
 
 ```bash

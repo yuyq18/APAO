@@ -9,6 +9,7 @@ from transformers import LlamaForCausalLM, LlamaConfig
 from transformers.processing_utils import Unpack
 
 class Llama_APAO_Pointwise(LlamaForCausalLM):
+    accepts_loss_kwargs = False
     _tied_weights_keys = ["lm_head.weight"]
 
     @staticmethod
@@ -139,15 +140,19 @@ class Llama_APAO_Pointwise(LlamaForCausalLM):
             all_prefix_losses = torch.nan_to_num(all_prefix_losses, nan=0.0, posinf=0.0, neginf=0.0)
             base_losses = all_prefix_losses.detach()
 
-            eps = 1e-12
-            if self.last_w is None:
+            if not self.training:
+                w = self.last_w
+                if w is None:
+                    w = torch.full_like(base_losses, 1.0 / base_losses.numel())
+            elif self.last_w is None:
                 w = base_losses / base_losses.sum()
             else:
                 normed_base_losses = base_losses / base_losses.sum()
                 weighted_w = self.last_w * torch.exp(self.eta_adapt * normed_base_losses)
                 w = weighted_w / weighted_w.sum()
 
-            self.last_w = w
+            if self.training:
+                self.last_w = w
             
             # Final weighted loss
             weighted_prefix_loss = (w * all_prefix_losses).sum()

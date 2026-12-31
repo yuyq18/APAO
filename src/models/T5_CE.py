@@ -10,6 +10,7 @@ from typing import Optional, Tuple, Union
 from transformers.modeling_outputs import BaseModelOutput, Seq2SeqLMOutput
 
 class T5_CE(T5ForConditionalGeneration):
+    accepts_loss_kwargs = False
 
     @staticmethod
     def parse_model_args(parser):
